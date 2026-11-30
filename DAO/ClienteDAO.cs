@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using sigemac.Configs;
+﻿using sigemac.Configs;
 using sigemac.Models;
 
 namespace sigemac.DAO
@@ -7,6 +6,7 @@ namespace sigemac.DAO
     public class ClienteDAO
     {
         private readonly Conexao _conexao;
+
         public ClienteDAO(Conexao conexao)
         {
             _conexao = conexao;
@@ -21,25 +21,25 @@ namespace sigemac.DAO
                 using var con = _conexao.GetConnection();
 
                 string sql = @"
-            SELECT 
-                cliente.*,
-                endereco.id_end,
-                endereco.numero_end,
-                endereco.logradouro_end,
-                endereco.bairro_end,
-                cidade.id_cid,
-                cidade.nome_cid,
-                estado.id_est,
-                estado.nome_est,
-                estado.sigla_est
-            FROM cliente
-            LEFT JOIN endereco 
-                ON cliente.id_end_fk = endereco.id_end
-            LEFT JOIN cidade 
-                ON endereco.id_cid_fk = cidade.id_cid
-            LEFT JOIN estado 
-                ON cidade.id_est_fk = estado.id_est;
-        ";
+                    SELECT 
+                        cliente.*,
+                        endereco.id_end,
+                        endereco.numero_end,
+                        endereco.logradouro_end,
+                        endereco.bairro_end,
+                        cidade.id_cid,
+                        cidade.nome_cid,
+                        estado.id_est,
+                        estado.nome_est,
+                        estado.sigla_est
+                    FROM cliente
+                    LEFT JOIN endereco 
+                        ON cliente.id_end_fk = endereco.id_end
+                    LEFT JOIN cidade 
+                        ON endereco.id_cid_fk = cidade.id_cid
+                    LEFT JOIN estado 
+                        ON cidade.id_est_fk = estado.id_est;
+                ";
 
                 using var comando = con.CreateCommand();
                 comando.CommandText = sql;
@@ -57,7 +57,6 @@ namespace sigemac.DAO
                     cliente.Observacao = leitor.GetString("observacao_cli");
                     cliente.Cpf = leitor.GetString("cpf_cli");
 
-                    // Verifica se o cliente possui endereço
                     if (!leitor.IsDBNull(leitor.GetOrdinal("id_end")))
                     {
                         var endereco = new Endereco();
@@ -67,7 +66,6 @@ namespace sigemac.DAO
                         endereco.Logradouro = leitor.GetString("logradouro_end");
                         endereco.Bairro = leitor.GetString("bairro_end");
 
-                        // Verifica se existe cidade
                         if (!leitor.IsDBNull(leitor.GetOrdinal("id_cid")))
                         {
                             var cidade = new Cidade();
@@ -75,7 +73,6 @@ namespace sigemac.DAO
                             cidade.Id = leitor.GetInt32("id_cid");
                             cidade.Nome = leitor.GetString("nome_cid");
 
-                            // Verifica se existe estado
                             if (!leitor.IsDBNull(leitor.GetOrdinal("id_est")))
                             {
                                 var estado = new Estado();
@@ -104,15 +101,22 @@ namespace sigemac.DAO
             }
         }
 
-
         public void Inserir(Cliente cliente)
         {
             try
             {
                 using var con = _conexao.GetConnection();
-                string sql = "INSERT INTO cliente (nome_cli, email_cli, telefone_cli, observacao_cli, cpf_cli, id_end_fk) VALUES (@nome, @email, @telefone, @observacao, @cpf, @id_end);";
+
+                string sql = @"
+                    INSERT INTO cliente 
+                    (nome_cli, email_cli, telefone_cli, observacao_cli, cpf_cli, id_end_fk) 
+                    VALUES 
+                    (@nome, @email, @telefone, @observacao, @cpf, @id_end);
+                ";
+
                 using var comando = con.CreateCommand();
                 comando.CommandText = sql;
+
                 comando.Parameters.AddWithValue("@nome", cliente.Nome);
                 comando.Parameters.AddWithValue("@email", cliente.Email);
                 comando.Parameters.AddWithValue("@telefone", cliente.Telefone);
@@ -129,7 +133,83 @@ namespace sigemac.DAO
                 }
 
                 comando.ExecuteNonQuery();
-            } catch
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        // Busca um cliente pelo ID
+        public Cliente? ObterPorId(int id)
+        {
+            var lista = Listar();
+
+            return lista.Find(cliente => cliente.Id == id);
+        }
+
+        // Atualiza os dados de um cliente
+        public void Atualizar(Cliente cliente)
+        {
+            try
+            {
+                using var con = _conexao.GetConnection();
+
+                string sql = @"
+                    UPDATE cliente
+                    SET nome_cli = @nome,
+                        email_cli = @email,
+                        telefone_cli = @telefone,
+                        observacao_cli = @observacao,
+                        cpf_cli = @cpf,
+                        id_end_fk = @id_end
+                    WHERE id_cli = @id;
+                ";
+
+                using var comando = con.CreateCommand();
+                comando.CommandText = sql;
+
+                comando.Parameters.AddWithValue("@nome", cliente.Nome);
+                comando.Parameters.AddWithValue("@email", cliente.Email);
+                comando.Parameters.AddWithValue("@telefone", cliente.Telefone);
+                comando.Parameters.AddWithValue("@observacao", cliente.Observacao);
+                comando.Parameters.AddWithValue("@cpf", cliente.Cpf);
+                comando.Parameters.AddWithValue("@id", cliente.Id);
+
+                if (cliente.Endereco != null)
+                {
+                    comando.Parameters.AddWithValue("@id_end", cliente.Endereco.Id);
+                }
+                else
+                {
+                    comando.Parameters.AddWithValue("@id_end", DBNull.Value);
+                }
+
+                comando.ExecuteNonQuery();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        // Exclui um cliente pelo ID
+        public void Excluir(int id)
+        {
+            try
+            {
+                using var con = _conexao.GetConnection();
+
+                string sql = "DELETE FROM cliente WHERE id_cli = @id;";
+
+                using var comando = con.CreateCommand();
+                comando.CommandText = sql;
+
+                comando.Parameters.AddWithValue("@id", id);
+
+                comando.ExecuteNonQuery();
+            }
+            catch
             {
                 throw;
             }

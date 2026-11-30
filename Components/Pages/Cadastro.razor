@@ -53,6 +53,28 @@
                                 E-mail: @cliente.Email
                             </p>
 
+                            <div class="d-flex gap-2 mt-2">
+
+                                <a href="@($"/editarCliente/{cliente.Id}")"
+                                   class="btn btn-light border text-primary"
+                                   title="Editar">
+
+                                    <i class="bi bi-pencil"></i>
+                                    Editar
+
+                                </a>
+
+                                <a href="@($"/excluirCliente/{cliente.Id}")"
+                                   class="btn btn-light border text-danger"
+                                   title="Excluir">
+
+                                    <i class="bi bi-trash"></i>
+                                    Excluir
+
+                                </a>
+
+                            </div>
+
                         </div>
                     }
                 }

@@ -1,4 +1,5 @@
-﻿using sigemac.Configs;
+﻿
+using sigemac.Configs;
 using sigemac.Models;
 
 namespace sigemac.DAO
@@ -6,6 +7,7 @@ namespace sigemac.DAO
     public class RegistroDAO
     {
         private readonly Conexao _conexao;
+
         public RegistroDAO(Conexao conexao)
         {
             _conexao = conexao;
@@ -17,11 +19,12 @@ namespace sigemac.DAO
 
             using var con = _conexao.GetConnection();
 
-            string sql = "SELECT * FROM registro left join Cliente on (registro.id_cli_fk = cliente.id_cli) " +
+            string sql = "SELECT * FROM registro " +
                 "left join Venda on (registro.id_vend_fk = venda.id_vend) " +
-                "left join Entregador on (registro.id_entr_fk = entregador.id_entr)" +
-                "left join Produto on (registro.id_pro_fk = produto.id_pro)" +
-                "left join Fornecedor on (registro.id_forn_fk = fornecedor.id_forn)";
+                "left join Cliente on (venda.id_cli_fk = cliente.id_cli) " +
+                "left join Entregador on (registro.id_entr_fk = entregador.id_entr) " +
+                "left join Produto on (venda.id_pro_fk = produto.id_pro) " +
+                "left join Fornecedor on (produto.id_forn_fk = fornecedor.id_forn)";
 
             using var comando = con.CreateCommand();
             comando.CommandText = sql;
@@ -65,6 +68,7 @@ namespace sigemac.DAO
                 fornecedor.Cnpj = leitor.GetString("cnpj_forn");
                 fornecedor.Telefone = leitor.GetString("telefone_forn");
                 fornecedor.Email = leitor.GetString("email_forn");
+
                 registro.Fornecedor = fornecedor;
                 produto.Fornecedor = fornecedor;
 
@@ -72,6 +76,7 @@ namespace sigemac.DAO
                 venda.Id = leitor.GetInt32("id_vend");
                 venda.DataRegistro = DateOnly.FromDateTime(leitor.GetDateTime("data_registro_vend"));
                 venda.Descricao = leitor.GetString("descricao_vend");
+
                 registro.Venda = venda;
                 registro.Venda.Cliente = cliente;
                 registro.Venda.Produto = produto;
@@ -84,5 +89,3 @@ namespace sigemac.DAO
         }
     }
 }
-
-

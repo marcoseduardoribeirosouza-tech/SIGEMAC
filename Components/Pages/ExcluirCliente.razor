@@ -1,0 +1,143 @@
+﻿@page "/excluirCliente/{Id:int}"
+@rendermode InteractiveServer
+
+@inject ClienteDAO CliDAO
+@inject NavigationManager NavigationManager
+
+@using sigemac.Models
+
+<PageTitle>Excluir Cliente</PageTitle>
+
+<div class="container">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold mb-1">
+            Excluir Cliente
+        </h2>
+
+        <p class="text-muted mb-0">
+            Confirme a exclusão do cliente selecionado.
+        </p>
+
+    </div>
+
+    @if (!clienteEncontrado)
+    {
+        <div class="alert alert-warning" role="alert">
+
+            Cliente não encontrado.
+
+            <a href="/cadastro" class="alert-link">
+                Voltar para a lista
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="custom-table-card p-4">
+
+            <div class="alert alert-danger" role="alert">
+
+                Tem certeza de que deseja excluir este cliente?
+
+                Esta ação não pode ser desfeita.
+
+            </div>
+
+            <dl class="row mb-4">
+
+                <dt class="col-sm-3">
+                    ID
+                </dt>
+
+                <dd class="col-sm-9">
+                    @cliente.Id
+                </dd>
+
+                <dt class="col-sm-3">
+                    Nome
+                </dt>
+
+                <dd class="col-sm-9">
+                    @cliente.Nome
+                </dd>
+
+                <dt class="col-sm-3">
+                    CPF
+                </dt>
+
+                <dd class="col-sm-9">
+                    @cliente.Cpf
+                </dd>
+
+                <dt class="col-sm-3">
+                    Telefone
+                </dt>
+
+                <dd class="col-sm-9">
+                    @cliente.Telefone
+                </dd>
+
+                <dt class="col-sm-3">
+                    E-mail
+                </dt>
+
+                <dd class="col-sm-9">
+                    @cliente.Email
+                </dd>
+
+            </dl>
+
+            <div class="d-flex gap-2">
+
+                <button type="button"
+                        class="btn btn-danger"
+                        @onclick="ConfirmarExclusao">
+
+                    <i class="bi bi-trash"></i>
+
+                    Excluir
+
+                </button>
+
+                <a href="/cadastro" class="btn btn-light border">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private Cliente cliente = new();
+
+    private bool clienteEncontrado = true;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var clienteCarregado = CliDAO.ObterPorId(Id);
+
+        clienteEncontrado = clienteCarregado != null;
+
+        if (clienteCarregado != null)
+        {
+            cliente = clienteCarregado;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        CliDAO.Excluir(Id);
+
+        NavigationManager.NavigateTo("/cadastro");
+    }
+}

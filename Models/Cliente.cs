@@ -25,8 +25,6 @@ namespace sigemac.Models
         [StringLength(14, ErrorMessage = "O CPF deve ter no máximo 14 caracteres.")]
         public string Cpf { get; set; } = string.Empty;
 
-
         public Endereco? Endereco { get; set; }
     }
-
 }
