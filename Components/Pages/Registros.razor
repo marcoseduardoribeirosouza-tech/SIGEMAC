@@ -2,6 +2,13 @@
 @rendermode InteractiveServer
 
 @inject RegistroDAO RegDAO;
+@inject VendaDAO VendaDAO
+@inject ClienteDAO ClienteDAO
+@inject ProdutoDAO ProdutoDAO
+@inject EntregadorDAO EntregadorDAO
+
+@using sigemac.Models
+@using sigemac.DAO
 
 <PageTitle>Registros - Sistema de Controle</PageTitle>
 
@@ -23,7 +30,27 @@
     </div>
 
 </div>
+@if (mensagemExclusaoSucesso)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        Venda excluída com sucesso!
 
+        <button type="button"
+                class="btn-close"
+                @onclick="() => mensagemExclusaoSucesso = false">
+        </button>
+    </div>
+}
+@if (mensagemSucesso)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        Venda atualizada com sucesso!
+        <button type="button"
+                class="btn-close"
+                @onclick="() => mensagemSucesso = false">
+        </button>
+    </div>
+}
 <div class="custom-table-card">
     <div class="table-responsive">
 
@@ -114,6 +141,7 @@
                         <th>Cliente</th>
                         <th>Produto</th>
                         <th>Entregador</th>
+                        <th>Ações</th>
                     </tr>
                 </thead>
 
@@ -147,6 +175,18 @@
                                         @registro.Venda.Entregador.Nome
                                     }
                                 </td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary"
+                                            @onclick="() => AbrirEdicao(registro.Venda)">
+                                        <i class="bi bi-pencil"></i>
+                                        Editar
+                                    </button>
+                                </td>
+                                <button class="btn btn-sm btn-danger"
+                                        @onclick="() => AbrirExclusao(registro.Venda)">
+                                    <i class="bi bi-trash"></i>
+                                    Excluir
+                                </button>
                             </tr>
                         }
                     }
@@ -224,6 +264,194 @@
 
     </div>
 </div>
+@if (editandoVenda)
+{
+    <div class="modal d-block"
+         tabindex="-1"
+         style="background-color: rgba(0,0,0,0.5);">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Editar Venda</h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            @onclick="CancelarEdicao">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    @if (!string.IsNullOrEmpty(mensagemErro))
+                    {
+                        <div class="alert alert-danger">
+                            @mensagemErro
+                        </div>
+                    }
+
+                    @if (mensagemSucesso)
+                    {
+                        <div class="alert alert-success">
+                            Venda atualizada com sucesso!
+                        </div>
+                    }
+
+                    <EditForm Model="vendaEditada" OnValidSubmit="SalvarEdicao">
+
+                        <div class="row mb-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Cliente</label>
+
+                                <InputSelect class="form-select"
+                                             @bind-Value="clienteSelecionado">
+
+                                    <option value="0">Selecione o cliente</option>
+
+                                    @foreach (var cliente in clientes)
+                                    {
+                                        <option value="@cliente.Id">
+                                            @cliente.Nome
+                                        </option>
+                                    }
+
+                                </InputSelect>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Produto</label>
+
+                                <InputSelect class="form-select"
+                                             @bind-Value="produtoSelecionado">
+
+                                    <option value="0">Selecione o produto</option>
+
+                                    @foreach (var produto in produtos)
+                                    {
+                                        <option value="@produto.Id">
+                                            @produto.Nome
+                                        </option>
+                                    }
+
+                                </InputSelect>
+                            </div>
+
+                        </div>
+
+                        <div class="row mb-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Entregador</label>
+
+                                <InputSelect class="form-select"
+                                             @bind-Value="entregadorSelecionado">
+
+                                    <option value="0">Selecione o entregador</option>
+
+                                    @foreach (var entregador in entregadores)
+                                    {
+                                        <option value="@entregador.Id">
+                                            @entregador.Nome
+                                        </option>
+                                    }
+
+                                </InputSelect>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Data de Registro</label>
+
+                                <InputDate class="form-control"
+                                           @bind-Value="vendaEditada.DataRegistro" />
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Descrição</label>
+
+                            <InputTextArea class="form-control"
+                                           rows="4"
+                                           @bind-Value="vendaEditada.Descricao" />
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+
+                            <button type="button"
+                                    class="btn btn-light border"
+                                    @onclick="CancelarEdicao">
+                                Cancelar
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                <i class="bi bi-check-lg"></i>
+                                Salvar alterações
+                            </button>
+
+                        </div>
+
+                    </EditForm>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
+@if (confirmarExclusao)
+{
+    <div class="modal d-block"
+         tabindex="-1"
+         style="background-color: rgba(0,0,0,0.5);">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Excluir Venda</h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            @onclick="CancelarExclusao">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    Tem certeza que deseja excluir esta venda?
+
+                    <p class="text-muted mt-2 mb-0">
+                        Esta ação não poderá ser desfeita.
+                    </p>
+
+                    @if (!string.IsNullOrEmpty(mensagemErroExclusao))
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">
+                            @mensagemErroExclusao
+                        </div>
+                    }
+                </div>
+
+                <div class="modal-footer">
+
+                    <button class="btn btn-light border"
+                            @onclick="CancelarExclusao">
+                        Cancelar
+                    </button>
+
+                    <button class="btn btn-danger"
+                            @onclick="ConfirmarExclusao">
+                        <i class="bi bi-trash"></i>
+                        Excluir
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
 
 @code {
 
@@ -231,8 +459,155 @@
 
     private string tipoSelecionado = "Clientes";
 
+    private List<Cliente> clientes = new();
+    private List<Produto> produtos = new();
+    private List<Entregador> entregadores = new();
+
+    private Venda vendaEditada = new();
+
+    private int clienteSelecionado;
+    private int produtoSelecionado;
+    private int entregadorSelecionado;
+
+    private bool editandoVenda = false;
+    private bool mensagemSucesso = false;
+
+    private string mensagemErro = string.Empty;
+    private bool confirmarExclusao = false;
+
+    private Venda vendaExcluir = new();
+
+    private string mensagemErroExclusao = string.Empty;
+
+    private bool mensagemExclusaoSucesso = false;
+
     protected override void OnInitialized()
+    {
+        CarregarRegistros();
+
+        clientes = ClienteDAO.Listar();
+        produtos = ProdutoDAO.Listar();
+        entregadores = EntregadorDAO.Listar();
+    }
+
+
+    private void CarregarRegistros()
     {
         registros = RegDAO.Listar();
     }
+
+
+    private void AbrirEdicao(Venda venda)
+    {
+        vendaEditada = new Venda
+        {
+            Id = venda.Id,
+            DataRegistro = venda.DataRegistro,
+            Descricao = venda.Descricao
+        };
+
+        clienteSelecionado = venda.Cliente?.Id ?? 0;
+        produtoSelecionado = venda.Produto?.Id ?? 0;
+        entregadorSelecionado = venda.Entregador?.Id ?? 0;
+
+        mensagemErro = string.Empty;
+        mensagemSucesso = false;
+
+        editandoVenda = true;
+    }
+
+
+    private void SalvarEdicao()
+    {
+        if (clienteSelecionado == 0 ||
+            produtoSelecionado == 0 ||
+            entregadorSelecionado == 0)
+        {
+            mensagemErro = "Selecione o cliente, produto e entregador.";
+            return;
+        }
+
+        if (vendaEditada.DataRegistro == null)
+        {
+            mensagemErro = "Selecione a data da venda.";
+            return;
+        }
+
+        vendaEditada.Cliente =
+            clientes.FirstOrDefault(c => c.Id == clienteSelecionado);
+
+        vendaEditada.Produto =
+            produtos.FirstOrDefault(p => p.Id == produtoSelecionado);
+
+        vendaEditada.Entregador =
+            entregadores.FirstOrDefault(e => e.Id == entregadorSelecionado);
+
+        if (vendaEditada.Cliente == null ||
+            vendaEditada.Produto == null ||
+            vendaEditada.Entregador == null)
+        {
+            mensagemErro = "Não foi possível localizar os dados selecionados.";
+            return;
+        }
+
+        try
+        {
+            VendaDAO.Atualizar(vendaEditada);
+
+            CarregarRegistros();
+
+            editandoVenda = false;
+            mensagemSucesso = true;
+            mensagemErro = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = "Erro ao atualizar venda: " + ex.Message;
+        }
+    }
+
+
+    private void CancelarEdicao()
+    {
+        editandoVenda = false;
+        mensagemErro = string.Empty;
+        mensagemSucesso = false;
+    }
+    private void AbrirExclusao(Venda venda)
+    {
+        vendaExcluir = venda;
+
+        mensagemErroExclusao = string.Empty;
+        mensagemExclusaoSucesso = false;
+
+        confirmarExclusao = true;
+    }
+
+
+    private void ConfirmarExclusao()
+    {
+        try
+        {
+            VendaDAO.Excluir(vendaExcluir.Id);
+
+            registros = RegDAO.Listar();
+
+            confirmarExclusao = false;
+
+            mensagemErroExclusao = string.Empty;
+            mensagemExclusaoSucesso = true;
+        }
+        catch (Exception ex)
+        {
+            mensagemErroExclusao = "Erro ao excluir venda: " + ex.Message;
+        }
+    }
+
+
+    private void CancelarExclusao()
+    {
+        confirmarExclusao = false;
+        mensagemErroExclusao = string.Empty;
+    }
+
 }

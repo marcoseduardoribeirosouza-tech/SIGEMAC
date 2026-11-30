@@ -127,6 +127,86 @@ namespace sigemac.DAO
                 throw;
             }
         }
+        public void Atualizar(Venda venda)
+        {
+            try
+            {
+                using var con = _conexao.GetConnection();
+
+                string sql = @"UPDATE venda
+                       SET data_registro_vend = @dataRegistro,
+                           descricao_vend = @descricao,
+                           id_cli_fk = @cliente,
+                           id_pro_fk = @produto,
+                           id_entr_fk = @entregador
+                       WHERE id_vend = @id";
+
+                using var comando = con.CreateCommand();
+                comando.CommandText = sql;
+
+                comando.Parameters.AddWithValue("@dataRegistro",
+                    venda.DataRegistro!.Value.ToDateTime(TimeOnly.MinValue));
+
+                comando.Parameters.AddWithValue("@descricao", venda.Descricao);
+                comando.Parameters.AddWithValue("@cliente", venda.Cliente.Id);
+                comando.Parameters.AddWithValue("@produto", venda.Produto.Id);
+                comando.Parameters.AddWithValue("@entregador", venda.Entregador.Id);
+                comando.Parameters.AddWithValue("@id", venda.Id);
+
+                comando.ExecuteNonQuery();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+        // Exclui uma venda pelo ID
+        public void Excluir(int id)
+        {
+            try
+            {
+                using var con = _conexao.GetConnection();
+                using var transacao = con.BeginTransaction();
+
+                try
+                {
+                    // Exclui os registros vinculados à venda
+                    string sqlRegistro = @"
+                DELETE FROM registro
+                WHERE id_vend_fk = @id";
+
+                    using var comandoRegistro = con.CreateCommand();
+                    comandoRegistro.Transaction = transacao;
+                    comandoRegistro.CommandText = sqlRegistro;
+                    comandoRegistro.Parameters.AddWithValue("@id", id);
+
+                    comandoRegistro.ExecuteNonQuery();
+
+                    // Exclui a venda
+                    string sqlVenda = @"
+                DELETE FROM venda
+                WHERE id_vend = @id";
+
+                    using var comandoVenda = con.CreateCommand();
+                    comandoVenda.Transaction = transacao;
+                    comandoVenda.CommandText = sqlVenda;
+                    comandoVenda.Parameters.AddWithValue("@id", id);
+
+                    comandoVenda.ExecuteNonQuery();
+
+                    transacao.Commit();
+                }
+                catch
+                {
+                    transacao.Rollback();
+                    throw;
+                }
+            }
+            catch
+            {
+                throw;
+            }
+        }
 
     }
 }
