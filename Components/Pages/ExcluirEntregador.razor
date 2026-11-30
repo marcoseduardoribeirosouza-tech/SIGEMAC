@@ -1,0 +1,138 @@
+﻿
+@page "/excluirEntregador/{Id:int}"
+@rendermode InteractiveServer
+
+@inject EntregadorDAO EntrDAO
+@inject NavigationManager NavigationManager
+
+@using sigemac.Models
+
+<PageTitle>Excluir Entregador</PageTitle>
+
+<div class="container">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold mb-1">
+            Excluir Entregador
+        </h2>
+
+        <p class="text-muted">
+            Confirme a exclusão do entregador selecionado.
+        </p>
+
+    </div>
+
+    @if (!entregadorEncontrado)
+    {
+        <div class="alert alert-warning">
+
+            Entregador não encontrado.
+
+            <a href="/cadastro" class="alert-link">
+                Voltar para a lista
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="custom-table-card p-4">
+
+            <div class="alert alert-danger">
+                Tem certeza de que deseja excluir este entregador?
+                Esta ação não pode ser desfeita.
+            </div>
+
+            <dl class="row mb-4">
+
+                <dt class="col-sm-3">ID</dt>
+                <dd class="col-sm-9">@entregador.Id</dd>
+
+                <dt class="col-sm-3">Nome</dt>
+                <dd class="col-sm-9">@entregador.Nome</dd>
+
+                <dt class="col-sm-3">Telefone</dt>
+                <dd class="col-sm-9">@entregador.Telefone</dd>
+
+                <dt class="col-sm-3">CNH</dt>
+                <dd class="col-sm-9">@entregador.CNH</dd>
+
+                <dt class="col-sm-3">Data de Cadastro</dt>
+                <dd class="col-sm-9">@entregador.DataCadastro</dd>
+
+                <dt class="col-sm-3">Descrição</dt>
+                <dd class="col-sm-9">@entregador.Descricao</dd>
+
+            </dl>
+
+            @if (!string.IsNullOrEmpty(mensagemErro))
+            {
+                <div class="alert alert-danger">
+                    @mensagemErro
+                </div>
+            }
+
+            <div class="d-flex gap-2">
+
+                <button type="button"
+                        class="btn btn-danger"
+                        @onclick="ConfirmarExclusao">
+
+                    <i class="bi bi-trash"></i>
+                    Excluir
+
+                </button>
+
+                <a href="/cadastro" class="btn btn-light border">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private Entregador entregador = new();
+
+    private bool entregadorEncontrado = true;
+
+    private string mensagemErro = string.Empty;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var entregadorCarregado = EntrDAO.ObterPorId(Id);
+
+        entregadorEncontrado = entregadorCarregado != null;
+
+        if (entregadorCarregado != null)
+        {
+            entregador = entregadorCarregado;
+        }
+    }
+
+    private void ConfirmarExclusao()
+    {
+        try
+        {
+            EntrDAO.Excluir(Id);
+
+            NavigationManager.NavigateTo("/cadastro");
+        }
+        catch (InvalidOperationException ex)
+        {
+            mensagemErro = ex.Message;
+        }
+        catch
+        {
+            mensagemErro = "Não foi possível excluir o entregador. Verifique se existem vínculos no banco de dados.";
+        }
+    }
+}

@@ -1,65 +1,136 @@
-﻿using sigemac.Configs;
+﻿
+using sigemac.Configs;
 using sigemac.Models;
 using System.Data;
 
 namespace sigemac.DAO
 {
-	public class EntregadorDAO
-	{
-		private readonly Conexao _conexao;
-		public EntregadorDAO(Conexao conexao)
-		{
-			_conexao = conexao;
-		}
+    public class EntregadorDAO
+    {
+        private readonly Conexao _conexao;
 
-		public List<Entregador> Listar()
-		{
-			var lista = new List<Entregador>();
+        public EntregadorDAO(Conexao conexao)
+        {
+            _conexao = conexao;
+        }
 
-			using var con = _conexao.GetConnection();
+        public List<Entregador> Listar()
+        {
+            var lista = new List<Entregador>();
 
-			string sql = "SELECT * FROM entregador";
-			using var comando = con.CreateCommand();
-			comando.CommandText = sql;
+            using var con = _conexao.GetConnection();
 
-			using var leitor = comando.ExecuteReader();
+            string sql = "SELECT * FROM entregador";
 
-			while (leitor.Read())
-			{
-				var Entregador = new Entregador();
-				Entregador.Id = leitor.GetInt32("id_entr");
-				Entregador.Nome = leitor.GetString("nome_entr");
-				Entregador.Telefone = leitor.GetString("telefone_entr");
-				Entregador.CNH = leitor.GetString("cnh_entr");
-				Entregador.Descricao = leitor.GetString("descricao_entr");
-				Entregador.DataCadastro = leitor.GetDateTime("data_cadastro_entr");
+            using var comando = con.CreateCommand();
+            comando.CommandText = sql;
 
-				lista.Add(Entregador);
-			}
+            using var leitor = comando.ExecuteReader();
 
-			return lista;
-		}
+            while (leitor.Read())
+            {
+                var entregador = new Entregador();
 
-		public void Inserir(Entregador entregador)
-		{
-			try
-			{
-				using var con = _conexao.GetConnection();
-				string sql = "INSERT INTO entregador ( nome_entr, telefone_entr, cnh_entr, data_cadastro_entr, descricao_entr) VALUES (@nome, @telefone, @CNH, @dataCadastro, @descricao);";
-				using var comando = con.CreateCommand();
-				comando.CommandText = sql;
-				comando.Parameters.AddWithValue("@nome", entregador.Nome);
-				comando.Parameters.AddWithValue("@telefone", entregador.Telefone);
-				comando.Parameters.AddWithValue("@CNH", entregador.CNH );
-				comando.Parameters.AddWithValue("@dataCadastro", entregador.DataCadastro);
-				comando.Parameters.AddWithValue("@descricao", entregador.Descricao);
+                entregador.Id = leitor.GetInt32("id_entr");
+                entregador.Nome = leitor.GetString("nome_entr");
+                entregador.Telefone = leitor.GetString("telefone_entr");
+                entregador.CNH = leitor.GetString("cnh_entr");
+                entregador.Descricao = leitor.GetString("descricao_entr");
+                entregador.DataCadastro = leitor.GetDateTime("data_cadastro_entr");
 
-				comando.ExecuteNonQuery();
-			}
-			catch
-			{
-				throw;
-			}
-		}
-	}
+                if (!leitor.IsDBNull(leitor.GetOrdinal("data_nasc_entr")))
+                {
+                    entregador.DataNascimento = leitor.GetDateTime("data_nasc_entr");
+                }
+
+                lista.Add(entregador);
+            }
+
+            return lista;
+        }
+
+        public void Inserir(Entregador entregador)
+        {
+            try
+            {
+                using var con = _conexao.GetConnection();
+
+                string sql = @"INSERT INTO entregador
+                    (nome_entr, telefone_entr, cnh_entr,
+                     data_cadastro_entr, descricao_entr)
+                    VALUES
+                    (@nome, @telefone, @CNH, @dataCadastro, @descricao);";
+
+                using var comando = con.CreateCommand();
+                comando.CommandText = sql;
+
+                comando.Parameters.AddWithValue("@nome", entregador.Nome);
+                comando.Parameters.AddWithValue("@telefone", entregador.Telefone);
+                comando.Parameters.AddWithValue("@CNH", entregador.CNH);
+                comando.Parameters.AddWithValue("@dataCadastro", entregador.DataCadastro);
+                comando.Parameters.AddWithValue("@descricao", entregador.Descricao);
+
+                comando.ExecuteNonQuery();
+            }
+            catch
+            {
+                throw;
+            }
+        }
+
+        // Busca um entregador pelo ID
+        public Entregador? ObterPorId(int id)
+        {
+            var lista = Listar();
+
+            return lista.Find(entregador => entregador.Id == id);
+        }
+
+        // Exclui um entregador pelo ID
+        public void Excluir(int id)
+        {
+            using var con = _conexao.GetConnection();
+
+            // Verifica se existem registros vinculados ao entregador
+            string sqlVerificar = @"
+                SELECT COUNT(*)
+                FROM registro
+                WHERE id_entr_fk = @id;
+            ";
+
+            using var comandoVerificar = con.CreateCommand();
+            comandoVerificar.CommandText = sqlVerificar;
+            comandoVerificar.Parameters.AddWithValue("@id", id);
+
+            int quantidade = Convert.ToInt32(
+                comandoVerificar.ExecuteScalar()
+            );
+
+            if (quantidade > 0)
+            {
+                throw new InvalidOperationException(
+                    "Não é possível excluir este entregador, pois ele possui registros vinculados."
+                );
+            }
+
+            // Realiza a exclusão
+            string sqlExcluir = @"
+                DELETE FROM entregador
+                WHERE id_entr = @id;
+            ";
+
+            using var comandoExcluir = con.CreateCommand();
+            comandoExcluir.CommandText = sqlExcluir;
+            comandoExcluir.Parameters.AddWithValue("@id", id);
+
+            int linhasAfetadas = comandoExcluir.ExecuteNonQuery();
+
+            if (linhasAfetadas == 0)
+            {
+                throw new InvalidOperationException(
+                    "Entregador não encontrado."
+                );
+            }
+        }
+    }
 }

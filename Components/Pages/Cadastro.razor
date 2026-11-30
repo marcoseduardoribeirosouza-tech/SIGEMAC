@@ -1,4 +1,5 @@
-﻿@page "/cadastro"
+﻿
+@page "/cadastro"
 @rendermode InteractiveServer
 
 @inject CidadeDAO CidDAO
@@ -56,21 +57,15 @@
                             <div class="d-flex gap-2 mt-2">
 
                                 <a href="@($"/editarCliente/{cliente.Id}")"
-                                   class="btn btn-light border text-primary"
-                                   title="Editar">
-
+                                   class="btn btn-light border text-primary">
                                     <i class="bi bi-pencil"></i>
                                     Editar
-
                                 </a>
 
                                 <a href="@($"/excluirCliente/{cliente.Id}")"
-                                   class="btn btn-light border text-danger"
-                                   title="Excluir">
-
+                                   class="btn btn-light border text-danger">
                                     <i class="bi bi-trash"></i>
                                     Excluir
-
                                 </a>
 
                             </div>
@@ -127,12 +122,25 @@
                             </h6>
 
                             <p>
-                                Telefone: @entregador.Telefone - CNH: @entregador.CNH
+                                Telefone: @entregador.Telefone
+                                - CNH: @entregador.CNH
                             </p>
 
                             <p>
                                 Data Cadastro: @entregador.DataCadastro
                             </p>
+
+                            <div class="d-flex gap-2 mt-2">
+
+                                <a href="@($"/excluirEntregador/{entregador.Id}")"
+                                   class="btn btn-light border text-danger">
+
+                                    <i class="bi bi-trash"></i>
+                                    Excluir
+
+                                </a>
+
+                            </div>
 
                         </div>
                     }
