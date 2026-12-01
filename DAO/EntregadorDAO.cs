@@ -32,10 +32,10 @@ namespace sigemac.DAO
                 var entregador = new Entregador();
 
                 entregador.Id = leitor.GetInt32("id_entr");
-                entregador.Nome = leitor.GetString("nome_entr");
-                entregador.Telefone = leitor.GetString("telefone_entr");
-                entregador.CNH = leitor.GetString("cnh_entr");
-                entregador.Descricao = leitor.GetString("descricao_entr");
+                entregador.Nome = DAOHelper.GetString(leitor, "nome_entr");
+                entregador.Telefone = DAOHelper.GetString(leitor, "telefone_entr");
+                entregador.CNH = DAOHelper.GetString(leitor, "cnh_entr");
+                entregador.Descricao = DAOHelper.GetString(leitor, "descricao_entr");
                 entregador.DataCadastro = leitor.GetDateTime("data_cadastro_entr");
 
                 if (!leitor.IsDBNull(leitor.GetOrdinal("data_nasc_entr")))
@@ -86,8 +86,39 @@ namespace sigemac.DAO
             return lista.Find(entregador => entregador.Id == id);
         }
 
-        // Exclui um entregador pelo ID
-        public void Excluir(int id)
+
+		public void Atualizar(Entregador entregador)
+		{
+            try
+            {
+                using var con = _conexao.GetConnection();
+                string sql = @"
+                    UPDATE entregador
+                    SET nome_entr = @nome,
+                        cnh_entr = @CNH,
+                        telefone_entr = @telefone,
+                        data_cadastro_entr = @dataCadastro,
+                        descricao_entr = @descricao
+                    WHERE id_entr = @id;
+                ";
+                using var comando = con.CreateCommand();
+                comando.CommandText = sql;
+                comando.Parameters.AddWithValue("@nome", entregador.Nome);
+                comando.Parameters.AddWithValue("@telefone", entregador.Telefone);
+                comando.Parameters.AddWithValue("@CNH", entregador.CNH);
+                comando.Parameters.AddWithValue("@dataCadastro", entregador.DataCadastro);
+                comando.Parameters.AddWithValue("@descricao", entregador.Descricao);
+				comando.Parameters.AddWithValue("@id", entregador.Id);
+				comando.ExecuteNonQuery();
+			}
+			catch
+			{
+				throw;
+			}
+		}
+
+		// Exclui um entregador pelo ID
+		public void Excluir(int id)
         {
             using var con = _conexao.GetConnection();
 

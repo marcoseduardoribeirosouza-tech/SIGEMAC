@@ -1,4 +1,5 @@
 ﻿@page "/CadastroEntregador"
+@page "/editarEntregador/{Id:int}"
 @rendermode InteractiveServer
 
 @inject EntregadorDAO EntDAO
@@ -7,7 +8,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using sigemac.Models
 
-<PageTitle>Cadastrar Entregador</PageTitle>
+<PageTitle>@Titulo</PageTitle>
 
 <div class="container">
 
@@ -15,103 +16,147 @@
 
         <div>
             <h2 class="fw-bold mb-1">
-                Cadastro de Entregador
+                @Titulo
             </h2>
             <p class="text-muted mb-0">
-                Preencha os dados para cadastrar um novo entregador.
+                @(Id.HasValue ? "Altere os dados do entregador." : "Preencha os dados para cadastrar um novo entregador.")
             </p>
         </div>
     </div>
+    @if (Id.HasValue && !entregadorEncontrado)
+    {
+        <div class="alert alert-warning" role="alert">
+            Entregador não encontrado.
+            <a href="/cadastro" class="alert-link">Voltar para a lista</a>
+        </div>
+    }
+    else
+    {
+        <div class="custom-table-card p-4">
+            <EditForm Model="entregador" OnValidSubmit="Salvar">
+                <DataAnnotationsValidator/>
+                <ValidationSummary class="alert alert-danger"/>
+                <div class="row mb-3">
+                    <div class="col-md-8">
+                        <label for="nome" class="form-label">
+                            Nome
+                        </label>
+                        <InputText id="nome"
+                        class="form-control"
+                        @bind-Value="entregador.Nome"
+                        placeholder="Digite o nome do entregador" />
+                        <ValidationMessage For="() => entregador.Nome" />
+                    </div>
 
-    <div class="custom-table-card p-4">
-        <EditForm Model="entregador" OnValidSubmit="Salvar">
-            <DataAnnotationsValidator/>
-            <ValidationSummary class="alert alert-danger"/>
-            <div class="row mb-3">
-                <div class="col-md-8">
-                    <label for="nome" class="form-label">
-                        Nome
-                    </label>
-                    <InputText id="nome"
-                               class="form-control"
-                               @bind-Value="entregador.Nome"
-                               placeholder="Digite o nome do entregador" />
-                    <ValidationMessage For="() => entregador.Nome" />
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="CNH" class="form-label">
+                            CNH
+                        </label>
+                        <InputText id="CNH"
+                        class="form-control"
+                        @bind-Value="entregador.CNH"
+                        placeholder="Digite a CNH" />
+                        <ValidationMessage For="() => entregador.CNH" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="telefone" class="form-label">
+                            Telefone
+                        </label>
+                        <InputText id="telefone"
+                        class="form-control"
+                        @bind-Value="entregador.Telefone"
+                        placeholder="Digite o telefone" />
+                        <ValidationMessage For="() => entregador.Telefone" />
+                    </div>
                 </div>
 
-            </div>
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="CNH" class="form-label">
-                        CNH
-                    </label>
-                    <InputText id="CNH"
-                               class="form-control"
-                               @bind-Value="entregador.CNH"
-                               placeholder="Digite a CNH" />
-                    <ValidationMessage For="() => entregador.CNH" />
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="dataCadastro" class="form-label">
+                            Data Cadastro
+                        </label>
+                        <input id="dataCadastro"
+                        class="form-control"
+                        @bind-value ="entregador.DataCadastro"
+                        placeholder="Digite a Data" />
+                        <ValidationMessage For="() => entregador.DataCadastro" />
+                    </div>
                 </div>
 
-                <div class="col-md-6">
-                    <label for="telefone" class="form-label">
-                        Telefone
-                    </label>
-                    <InputText id="telefone"
-                               class="form-control"
-                               @bind-Value="entregador.Telefone"
-                               placeholder="Digite o telefone" />
-                    <ValidationMessage For="() => entregador.Telefone" />
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label for="descricao" class="form-label">
+                            Observação
+                        </label>
+                        <InputTextArea id="descricao"
+                        class="form-control"
+                        rows="4"
+                        @bind-Value="entregador.Descricao"
+                        placeholder="Digite alguma observação sobre o entregador" />
+                        <ValidationMessage For="() => entregador.Descricao" />
+                    </div>
                 </div>
-            </div>
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="dataCadastro" class="form-label">
-                        Data Cadastro
-                    </label>
-                    <input id="dataCadastro"
-                               class="form-control"
-                               @bind-value ="entregador.DataCadastro"
-                               placeholder="Digite a Data" />
-                    <ValidationMessage For="() => entregador.DataCadastro" />
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg"></i>
+                        @(Id.HasValue ? "Atualizar" : "Salvar")
+                    </button>
+
+                    <a href="/cadastro" class="btn btn-light border">
+                        Cancelar
+                    </a>
                 </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-12">
-                    <label for="descricao" class="form-label">
-                        Observação
-                    </label>
-                    <InputTextArea id="descricao"
-                                   class="form-control"
-                                   rows="4"
-                                   @bind-Value="entregador.Descricao"
-                                   placeholder="Digite alguma observação sobre o entregador" />
-                    <ValidationMessage For="() => entregador.Descricao" />
-                </div>
-            </div>
-
-            <div class="d-flex gap-2 mt-4">
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check-lg"></i>
-                    Salvar
-                </button>
-                <a href="/cadastro" class="btn btn-light border">
-                    Cancelar
-                </a>
-            </div>
-        </EditForm>
-    </div>
+            </EditForm>
+        </div>
+    }
 </div>
 
 
 
 @code {
-
     private Entregador entregador = new();
+
+    private bool entregadorEncontrado = true;
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    private string Titulo => Id.HasValue
+        ? "Editar Entregador"
+        : "Cadastro de Entregador";
+
+    protected override void OnParametersSet()
+    {
+        if (!Id.HasValue)
+        {
+            entregador = new Entregador();
+            entregadorEncontrado = true;
+            return;
+        }
+
+        var entregadorCarregado = EntDAO.ObterPorId(Id.Value);
+
+        entregadorEncontrado = entregadorCarregado != null;
+
+        if (entregadorCarregado != null)
+        {
+            entregador = entregadorCarregado;
+        }
+    }
     private void Salvar()
     {
-        EntDAO.Inserir(entregador);
+        if (Id.HasValue)
+        {
+            EntDAO.Atualizar(entregador);
+        }
+        else
+        {
+            EntDAO.Inserir(entregador);
+        }
         NavigationManager.NavigateTo("/cadastro");
     }
 }
