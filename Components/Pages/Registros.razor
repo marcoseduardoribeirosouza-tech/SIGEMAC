@@ -30,6 +30,7 @@
     </div>
 
 </div>
+
 @if (mensagemExclusaoSucesso)
 {
     <div class="alert alert-success alert-dismissible fade show">
@@ -41,6 +42,7 @@
         </button>
     </div>
 }
+
 @if (mensagemSucesso)
 {
     <div class="alert alert-success alert-dismissible fade show">
@@ -51,6 +53,7 @@
         </button>
     </div>
 }
+
 <div class="custom-table-card">
     <div class="table-responsive">
 
@@ -70,18 +73,15 @@
                 </thead>
 
                 <tbody>
-                    @foreach (var registro in registros)
+                    @foreach (var cliente in clientes)
                     {
-                        @if (registro.Cliente != null)
-                        {
-                            <tr>
-                                <td>@registro.Cliente.Id</td>
-                                <td>@registro.Cliente.Nome</td>
-                                <td>@registro.Cliente.Cpf</td>
-                                <td>@registro.Cliente.Email</td>
-                                <td>@registro.Cliente.Telefone</td>
-                            </tr>
-                        }
+                        <tr>
+                            <td>@cliente.Id</td>
+                            <td>@cliente.Nome</td>
+                            <td>@cliente.Cpf</td>
+                            <td>@cliente.Email</td>
+                            <td>@cliente.Telefone</td>
+                        </tr>
                     }
                 </tbody>
             </table>
@@ -264,6 +264,7 @@
 
     </div>
 </div>
+
 @if (editandoVenda)
 {
     <div class="modal d-block"
@@ -400,6 +401,7 @@
         </div>
     </div>
 }
+
 @if (confirmarExclusao)
 {
     <div class="modal d-block"
@@ -500,11 +502,11 @@
     private void AbrirEdicao(Venda venda)
     {
         vendaEditada = new Venda
-        {
-            Id = venda.Id,
-            DataRegistro = venda.DataRegistro,
-            Descricao = venda.Descricao
-        };
+            {
+                Id = venda.Id,
+                DataRegistro = venda.DataRegistro,
+                Descricao = venda.Descricao
+            };
 
         clienteSelecionado = venda.Cliente?.Id ?? 0;
         produtoSelecionado = venda.Produto?.Id ?? 0;
@@ -573,6 +575,8 @@
         mensagemErro = string.Empty;
         mensagemSucesso = false;
     }
+
+
     private void AbrirExclusao(Venda venda)
     {
         vendaExcluir = venda;

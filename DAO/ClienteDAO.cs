@@ -1,4 +1,5 @@
-﻿using sigemac.Configs;
+﻿
+using sigemac.Configs;
 using sigemac.Models;
 
 namespace sigemac.DAO
@@ -51,35 +52,35 @@ namespace sigemac.DAO
                     var cliente = new Cliente();
 
                     cliente.Id = leitor.GetInt32("id_cli");
-                    cliente.Nome = leitor.GetString("nome_cli");
-                    cliente.Email = leitor.GetString("email_cli");
-                    cliente.Telefone = leitor.GetString("telefone_cli");
-                    cliente.Observacao = leitor.GetString("observacao_cli");
-                    cliente.Cpf = leitor.GetString("cpf_cli");
+                    cliente.Nome = DAOHelper.GetString(leitor, "nome_cli");
+                    cliente.Email = DAOHelper.GetString(leitor, "email_cli");
+                    cliente.Telefone = DAOHelper.GetString(leitor, "telefone_cli");
+                    cliente.Observacao = DAOHelper.GetString(leitor, "observacao_cli");
+                    cliente.Cpf = DAOHelper.GetString(leitor, "cpf_cli");
 
-                    if (!leitor.IsDBNull(leitor.GetOrdinal("id_end")))
+                    if (!DAOHelper.IsNull(leitor, "id_end"))
                     {
                         var endereco = new Endereco();
 
                         endereco.Id = leitor.GetInt32("id_end");
                         endereco.Numero = leitor.GetInt32("numero_end");
-                        endereco.Logradouro = leitor.GetString("logradouro_end");
-                        endereco.Bairro = leitor.GetString("bairro_end");
+                        endereco.Logradouro = DAOHelper.GetString(leitor, "logradouro_end");
+                        endereco.Bairro = DAOHelper.GetString(leitor, "bairro_end");
 
-                        if (!leitor.IsDBNull(leitor.GetOrdinal("id_cid")))
+                        if (!DAOHelper.IsNull(leitor, "id_cid"))
                         {
                             var cidade = new Cidade();
 
                             cidade.Id = leitor.GetInt32("id_cid");
-                            cidade.Nome = leitor.GetString("nome_cid");
+                            cidade.Nome = DAOHelper.GetString(leitor, "nome_cid");
 
-                            if (!leitor.IsDBNull(leitor.GetOrdinal("id_est")))
+                            if (!DAOHelper.IsNull(leitor, "id_est"))
                             {
                                 var estado = new Estado();
 
                                 estado.Id = leitor.GetInt32("id_est");
-                                estado.Nome = leitor.GetString("nome_est");
-                                estado.Sigla = leitor.GetString("sigla_est");
+                                estado.Nome = DAOHelper.GetString(leitor, "nome_est");
+                                estado.Sigla = DAOHelper.GetString(leitor, "sigla_est");
 
                                 cidade.Estado = estado;
                             }
