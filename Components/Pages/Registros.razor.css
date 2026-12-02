@@ -35,6 +35,7 @@
         color: grey;
         margin: 0;
     }
+
     .vendas:last-child {
         border-bottom: none;
     }
